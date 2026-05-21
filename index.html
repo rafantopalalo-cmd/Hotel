@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sistema Hotelero</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            font-family:Arial, sans-serif;
+            background:linear-gradient(135deg,#0f172a,#1e293b);
+            color:white;
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:20px;
+        }
+
+        .contenedor{
+
+            width:100%;
+            max-width:700px;
+            background:#1e293b;
+            padding:30px;
+            border-radius:20px;
+            box-shadow:0px 0px 25px rgba(0,0,0,0.5);
+
+        }
+
+        h1{
+
+            text-align:center;
+            color:#38bdf8;
+            margin-bottom:25px;
+
+        }
+
+        label{
+
+            display:block;
+            margin-top:15px;
+            margin-bottom:5px;
+            font-weight:bold;
+
+        }
+
+        input, select{
+
+            width:100%;
+            padding:12px;
+            border:none;
+            border-radius:10px;
+            font-size:16px;
+
+        }
+
+        button{
+
+            width:100%;
+            padding:14px;
+            margin-top:25px;
+            border:none;
+            border-radius:12px;
+            background:#38bdf8;
+            color:black;
+            font-size:18px;
+            font-weight:bold;
+            cursor:pointer;
+            transition:0.3s;
+
+        }
+
+        button:hover{
+
+            background:#0ea5e9;
+
+        }
+
+        .resumen{
+
+            margin-top:25px;
+            background:#0f172a;
+            padding:20px;
+            border-radius:15px;
+
+        }
+
+        .resumen h2{
+
+            color:#38bdf8;
+            margin-bottom:15px;
+
+        }
+
+        .factura{
+
+            margin-top:25px;
+            background:#111827;
+            padding:20px;
+            border-radius:15px;
+            display:none;
+
+        }
+
+        .factura h2{
+
+            text-align:center;
+            color:#22c55e;
+            margin-bottom:20px;
+
+        }
+
+        .error{
+
+            color:red;
+            font-weight:bold;
+            text-align:center;
+
+        }
+
+        p{
+
+            margin:10px 0;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="contenedor">
+
+        <h1>SISTEMA HOTELERO</h1>
+
+        <!-- DATOS DEL CLIENTE -->
+
+        <label>Nombre</label>
+        <input type="text" id="nombre">
+
+        <label>Documento</label>
+        <input type="text" id="cedula">
+
+        <label>Telefono</label>
+        <input type="text" id="telefono">
+
+        <!-- RESERVA -->
+
+        <label>¿Tiene reserva?</label>
+
+        <select id="reserva">
+
+            <option value="1">SI</option>
+            <option value="2">NO</option>
+
+        </select>
+
+        <!-- TIPO HABITACION -->
+
+        <label>Tipo de Habitacion</label>
+
+        <select id="habitacionTipo" onchange="calcularTotal()">
+
+            <option value="50000">
+                Sencilla - $50.000
+            </option>
+
+            <option value="80000">
+                Doble - $80.000
+            </option>
+
+            <option value="150000">
+                Suite - $150.000
+            </option>
+
+        </select>
+
+        <!-- NUMERO HABITACION -->
+
+        <label>Numero de Habitacion</label>
+        <input type="number" id="numeroHabitacion">
+
+        <!-- NOCHES -->
+
+        <label>Numero de Noches</label>
+        <input type="number" id="noches" oninput="calcularTotal()">
+
+        <!-- RESUMEN -->
+
+        <div class="resumen">
+
+            <h2>RESUMEN DE PAGO</h2>
+
+            <p id="mostrarSubtotal">
+                Subtotal: $0
+            </p>
+
+            <p id="mostrarIVA">
+                IVA (19%): $0
+            </p>
+
+            <p id="mostrarTotal">
+                Total a pagar: $0
+            </p>
+
+        </div>
+
+        <!-- PAGO -->
+
+        <label>Valor Pagado</label>
+        <input type="number" id="pago">
+
+        <!-- BOTON -->
+
+        <button onclick="generarFactura()">
+
+            Realizar Check-In
+
+        </button>
+
+        <!-- FACTURA -->
+
+        <div class="factura" id="factura">
+
+        </div>
+
+    </div>
+
+    <script>
+
+        // ==============================
+        // CALCULAR TOTAL
+        // ==============================
+
+        function calcularTotal(){
+
+            let tipo = document.getElementById("habitacionTipo");
+
+            let precio = parseFloat(tipo.value);
+
+            let noches = parseInt(document.getElementById("noches").value) || 0;
+
+            let subtotal = precio * noches;
+
+            let iva = subtotal * 0.19;
+
+            let total = subtotal + iva;
+
+            document.getElementById("mostrarSubtotal").innerHTML =
+            "<b>Subtotal:</b> $" + subtotal.toLocaleString();
+
+            document.getElementById("mostrarIVA").innerHTML =
+            "<b>IVA (19%):</b> $" + iva.toLocaleString();
+
+            document.getElementById("mostrarTotal").innerHTML =
+            "<b>Total a pagar:</b> $" + total.toLocaleString();
+
+        }
+
+        // ==============================
+        // GENERAR FACTURA
+        // ==============================
+
+        function generarFactura(){
+
+            let nombre = document.getElementById("nombre").value;
+
+            let cedula = document.getElementById("cedula").value;
+
+            let telefono = document.getElementById("telefono").value;
+
+            let tipo = document.getElementById("habitacionTipo");
+
+            let precio = parseFloat(tipo.value);
+
+            let tipoTexto = tipo.options[tipo.selectedIndex].text;
+
+            let habitacion =
+            document.getElementById("numeroHabitacion").value;
+
+            let noches =
+            parseInt(document.getElementById("noches").value);
+
+            let pago =
+            parseFloat(document.getElementById("pago").value);
+
+            let subtotal = precio * noches;
+
+            let iva = subtotal * 0.19;
+
+            let total = subtotal + iva;
+
+            let factura =
+            document.getElementById("factura");
+
+            // VALIDAR PAGO
+
+            if(pago >= total){
+
+                let cambio = pago - total;
+
+                factura.style.display = "block";
+
+                factura.innerHTML = `
+
+                    <h2>FACTURA HOTELERA</h2>
+
+                    <p>
+                        <b>Cliente:</b> ${nombre}
+                    </p>
+
+                    <p>
+                        <b>Documento:</b> ${cedula}
+                    </p>
+
+                    <p>
+                        <b>Telefono:</b> ${telefono}
+                    </p>
+
+                    <p>
+                        <b>Habitacion:</b> ${habitacion}
+                    </p>
+
+                    <p>
+                        <b>Tipo:</b> ${tipoTexto}
+                    </p>
+
+                    <p>
+                        <b>Numero de noches:</b> ${noches}
+                    </p>
+
+                    <p>
+                        <b>Subtotal:</b> $${subtotal.toLocaleString()}
+                    </p>
+
+                    <p>
+                        <b>IVA:</b> $${iva.toLocaleString()}
+                    </p>
+
+                    <p>
+                        <b>Total pagado:</b> $${total.toLocaleString()}
+                    </p>
+
+                    <p>
+                        <b>Pago recibido:</b> $${pago.toLocaleString()}
+                    </p>
+
+                    <p>
+                        <b>Cambio:</b> $${cambio.toLocaleString()}
+                    </p>
+
+                    <hr>
+
+                    <p style="color:#22c55e;">
+                        CHECK-IN EXITOSO
+                    </p>
+
+                `;
+
+            }else{
+
+                factura.style.display = "block";
+
+                factura.innerHTML = `
+
+                    <h2 class="error">
+                        ERROR EN EL PAGO
+                    </h2>
+
+                    <p class="error">
+                        Fondos insuficientes
+                    </p>
+
+                `;
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>
